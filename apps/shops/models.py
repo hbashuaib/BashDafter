@@ -12,6 +12,15 @@ class Shop(models.Model):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+
+        if self.owner.shop_id != self.id:
+            self.owner.shop = self
+            self.owner.save(
+                update_fields=["shop"]
+            )
 
     def __str__(self):
         return self.name
