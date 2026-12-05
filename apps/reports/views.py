@@ -1,3 +1,6 @@
+from datetime import date, timedelta
+
+from django.db.models.aggregates import Sum
 from django.shortcuts import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -18,17 +21,79 @@ class CustomerSummaryReportView(APIView):
             shop=request.user.shop,
             is_active=True,
         )
+
+        period = request.GET.get(
+            "period",
+            "all",
+        )
+
+        today = date.today()
+
+        purchase_filters = {}
+
+        payment_filters = {}
+
+        if period == "today":
+            purchase_filters["purchase_date"] = today
+            payment_filters["payment_date"] = today
+
+        elif period == "week":
+            week_start = today - timedelta(
+                days=today.weekday(),
+            )
+
+            purchase_filters["purchase_date__gte"] = week_start
+            payment_filters["payment_date__gte"] = week_start
+
+        elif period == "month":
+            purchase_filters["purchase_date__year"] = today.year
+            purchase_filters["purchase_date__month"] = today.month
+            payment_filters["payment_date__year"] = today.year
+            payment_filters["payment_date__month"] = today.month
+
         data = []
 
         for customer in customers:
+            quick_count = Purchase.objects.filter(
+                customer=customer,
+                purchase_type="QUICK",
+                **purchase_filters,
+            ).count()
+
+            detailed_count = Purchase.objects.filter(
+                customer=customer,
+                purchase_type="DETAILED",
+                **purchase_filters,
+            ).count()
+
+            total_purchases = (
+                Purchase.objects.filter(
+                    customer=customer,
+                    **purchase_filters,
+                ).aggregate(total=Sum("total_amount"))["total"]
+                or 0
+            )
+
+            total_payments = (
+                Payment.objects.filter(
+                    customer=customer,
+                    **payment_filters,
+                ).aggregate(total=Sum("amount"))["total"]
+                or 0
+            )
+
+            balance = total_purchases - total_payments
+
             data.append(
                 {
                     "id": customer.id,
                     "name": customer.name,
                     "phone": customer.phone,
-                    "total_purchases": customer.total_purchases,
-                    "total_payments": customer.total_payments,
-                    "balance": customer.balance,
+                    "total_purchases": total_purchases,
+                    "total_payments": total_payments,
+                    "balance": balance,
+                    "quick_purchases_count": quick_count,
+                    "detailed_purchases_count": detailed_count,
                 }
             )
 
@@ -43,14 +108,88 @@ class TopDebtorsReportView(APIView):
             shop=request.user.shop,
             is_active=True,
         )
+        
+        period = request.GET.get(
+            "period",
+            "all",
+        )
+
+        today = date.today()
+
+        purchase_filters = {}
+
+        payment_filters = {}
+
+        if period == "today":
+            purchase_filters["purchase_date"] = today
+            payment_filters["payment_date"] = today
+
+        elif period == "week":
+            week_start = (
+                today -
+                timedelta(
+                    days=today.weekday(),
+                )
+            )
+
+            purchase_filters[
+                "purchase_date__gte"
+            ] = week_start
+
+            payment_filters[
+                "payment_date__gte"
+            ] = week_start
+
+        elif period == "month":
+            purchase_filters[
+                "purchase_date__year"
+            ] = today.year
+
+            purchase_filters[
+                "purchase_date__month"
+            ] = today.month
+
+            payment_filters[
+                "payment_date__year"
+            ] = today.year
+
+            payment_filters[
+                "payment_date__month"
+            ] = today.month
+                
         data = []
 
         for customer in customers:
+            total_purchases = (
+                Purchase.objects.filter(
+                    customer=customer,
+                    **purchase_filters,
+                ).aggregate(
+                    total=Sum("total_amount")
+                )["total"]
+                or 0
+            )
+
+            total_payments = (
+                Payment.objects.filter(
+                    customer=customer,
+                    **payment_filters,
+                ).aggregate(
+                    total=Sum("amount")
+                )["total"]
+                or 0
+            )
+
+            balance = (
+                total_purchases -
+                total_payments
+            )
+
             data.append(
                 {
                     "id": customer.id,
                     "name": customer.name,
-                    "balance": customer.balance,
+                    "balance": balance,
                 }
             )
 
@@ -81,11 +220,45 @@ class RecentTransactionsReportView(APIView):
 
         shop = request.user.shop
 
-        purchases = Purchase.objects.filter(customer__shop=shop).order_by(
-            "-created_at"
-        )[:10]
+        period = request.GET.get(
+            "period",
+            "all",
+        )
 
-        payments = Payment.objects.filter(customer__shop=shop).order_by("-created_at")[
+        today = date.today()
+
+        purchase_filters = {
+            "customer__shop": shop,
+        }
+
+        payment_filters = {
+            "customer__shop": shop,
+        }
+
+        if period == "today":
+            purchase_filters["purchase_date"] = today
+            payment_filters["payment_date"] = today
+
+        elif period == "week":
+            week_start = today - timedelta(
+                days=today.weekday(),
+            )
+
+            purchase_filters["purchase_date__gte"] = week_start
+            payment_filters["payment_date__gte"] = week_start
+
+        elif period == "month":
+            purchase_filters["purchase_date__year"] = today.year
+            purchase_filters["purchase_date__month"] = today.month
+
+            payment_filters["payment_date__year"] = today.year
+            payment_filters["payment_date__month"] = today.month
+
+        purchases = Purchase.objects.filter(**purchase_filters).order_by("-created_at")[
+            :10
+        ]
+
+        payments = Payment.objects.filter(**payment_filters).order_by("-created_at")[
             :10
         ]
 
@@ -161,7 +334,7 @@ class CustomerStatementView(APIView):
                 x["id"],
             ),
         )
-        
+
         running_balance = 0
 
         for transaction in transactions:
