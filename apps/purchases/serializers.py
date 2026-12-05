@@ -43,5 +43,9 @@ class PurchaseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Purchase
-        fields = "__all__"
-        read_only_fields = ("total_amount",)
+        fields = "__all__"     
+        
+    def create(self, validated_data):
+        print("PURCHASE DATA:", validated_data)
+
+        return super().create(validated_data)   

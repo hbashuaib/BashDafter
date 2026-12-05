@@ -7,6 +7,16 @@ from apps.inventory.models import InventoryTransaction
 
 
 class Purchase(models.Model):
+    PURCHASE_TYPE_CHOICES = (
+        ("DETAILED", "Detailed"),
+        ("QUICK", "Quick"),
+    )
+    
+    purchase_type = models.CharField(
+        max_length=20,
+        choices=PURCHASE_TYPE_CHOICES,
+        default="DETAILED",
+    )
     customer = models.ForeignKey(
         Customer, on_delete=models.CASCADE, related_name="purchases"
     )
@@ -17,7 +27,16 @@ class Purchase(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def update_total(self):
-        total = self.items.aggregate(total=Sum("total_price"))["total"] or 0
+        if self.purchase_type == "QUICK":
+            return
+
+        total = (
+            self.items.aggregate(
+                total=Sum("total_price")
+            )["total"]
+            or 0
+        )
+
         self.total_amount = total
         self.save(update_fields=["total_amount"])
 

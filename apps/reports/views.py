@@ -95,6 +95,7 @@ class RecentTransactionsReportView(APIView):
             transactions.append(
                 {
                     "type": "purchase",
+                    "purchase_type": purchase.purchase_type,
                     "customer": purchase.customer.name,
                     "amount": purchase.total_amount,
                     "date": purchase.purchase_date,
@@ -135,6 +136,7 @@ class CustomerStatementView(APIView):
                 {
                     "id": purchase.id,
                     "type": "purchase",
+                    "purchase_type": purchase.purchase_type,
                     "date": purchase.purchase_date,
                     "created_at": purchase.created_at.isoformat(),
                     "amount": float(purchase.total_amount),
