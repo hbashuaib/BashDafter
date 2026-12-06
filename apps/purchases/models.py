@@ -39,9 +39,23 @@ class Purchase(models.Model):
 
         self.total_amount = total
         self.save(update_fields=["total_amount"])
+        
+    @property
+    def receipt_number(self):
+        prefix = (
+            "QP"
+            if self.purchase_type == "QUICK"
+            else "DP"
+        )
+
+        return (
+            f"{prefix}-"
+            f"{self.id:06d}"
+        )
 
     def __str__(self):
-        return f"{self.customer.name} - {self.purchase_date}"
+        return f"{self.customer.name} - {self.purchase_date}"   
+    
 
 
 class PurchaseItem(models.Model):

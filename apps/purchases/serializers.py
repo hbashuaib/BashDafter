@@ -40,6 +40,7 @@ class PurchaseSerializer(serializers.ModelSerializer):
     items = PurchaseItemSerializer(many=True, read_only=True,)
     customer_name = serializers.CharField(source="customer.name", read_only=True,)
     shop_name = serializers.CharField(source="customer.shop.name", read_only=True,)
+    receipt_number = serializers.ReadOnlyField()
 
     class Meta:
         model = Purchase
