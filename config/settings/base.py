@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'apps.dashboard',
     'apps.inventory',
     'apps.auditlog',
+    'apps.subscriptions',
 ]
 
 MIDDLEWARE = [

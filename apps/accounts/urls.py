@@ -7,12 +7,14 @@ from .views import (
     ChangePasswordView,
     CustomTokenObtainPairView,
     HealthCheckView,
+    RegisterView,
     UploadProfileImageView,
     UserProfileView,
 )
 
 urlpatterns = [
     path("health/", HealthCheckView.as_view()),    
+    path("auth/register/", RegisterView.as_view(),),
     path("auth/login/", CustomTokenObtainPairView.as_view(), name="token_obtain_pair",),
     path("auth/profile/", UserProfileView.as_view(),),
     path("auth/profile/upload-image/", UploadProfileImageView.as_view(),),
