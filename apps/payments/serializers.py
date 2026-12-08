@@ -12,3 +12,14 @@ class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
         fields = "__all__"
+        
+    def validate_amount(
+        self,
+        value,
+    ):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "INVALID_PAYMENT_AMOUNT"
+            )
+
+        return value

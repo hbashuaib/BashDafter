@@ -15,3 +15,14 @@ class CustomerSerializer(serializers.ModelSerializer):
         read_only_fields = (
             "shop",
         )
+    
+    def validate_name(
+        self,
+        value,
+    ):
+        if len(value.strip()) < 3:
+            raise serializers.ValidationError(
+                "CUSTOMER_NAME_TOO_SHORT"
+            )
+
+        return value

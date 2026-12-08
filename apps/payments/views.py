@@ -58,7 +58,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
             != self.request.user.shop
         ):
             raise PermissionDenied(
-                "Customer does not belong to your shop."
+                "CUSTOMER_NOT_IN_SHOP"
             )
 
         payment = serializer.save()
@@ -92,5 +92,5 @@ class PaymentViewSet(viewsets.ModelViewSet):
     
     def destroy(self, request, *args, **kwargs,):
             raise ValidationError(
-                "Deleting purchases is not allowed."
+                "PAYMENT_DELETE_NOT_ALLOWED"
             )

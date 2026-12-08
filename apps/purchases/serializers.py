@@ -34,6 +34,28 @@ class PurchaseItemSerializer(serializers.ModelSerializer):
         )
 
         read_only_fields = ("total_price",)
+    
+    def validate_quantity(
+        self,
+        value,
+    ):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "INVALID_QUANTITY"
+            )
+
+        return value
+
+    def validate_unit_price(
+        self,
+        value,
+    ):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "INVALID_UNIT_PRICE"
+            )
+
+        return value
 
 
 class PurchaseSerializer(serializers.ModelSerializer):

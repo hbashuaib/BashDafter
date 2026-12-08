@@ -143,7 +143,7 @@ class ChangePasswordView(
             == serializer.validated_data["new_password"]
         ):
             return Response(
-                {"detail": "New password must be different from current password."},
+                {"detail": "PASSWORD_SAME_AS_CURRENT"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -151,7 +151,7 @@ class ChangePasswordView(
 
         if not user.check_password(serializer.validated_data["old_password"]):
             return Response(
-                {"detail": "Old password is incorrect."},
+                {"detail": "OLD_PASSWORD_INCORRECT"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -203,7 +203,7 @@ class CustomTokenObtainPairSerializer(
             )
         ):
             raise AuthenticationFailed(
-                "Subscription expired."
+                "SUBSCRIPTION_EXPIRED"
             )
 
         create_audit_log(

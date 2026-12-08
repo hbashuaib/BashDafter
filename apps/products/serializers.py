@@ -20,7 +20,7 @@ class UnitSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
             if not attrs.get("name_en", "").strip():
                 raise serializers.ValidationError({
-                    "name_en": "English name is required."
+                    "name_en": ["ENGLISH_NAME_REQUIRED"]
                 })
     
             return attrs
@@ -43,7 +43,7 @@ class CategorySerializer(serializers.ModelSerializer):
     def validate(self, attrs):
             if not attrs.get("name_en", "").strip():
                 raise serializers.ValidationError({
-                    "name_en": "English name is required."
+                    "name_en": ["ENGLISH_NAME_REQUIRED"]
                 })
     
             return attrs
@@ -71,9 +71,23 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only_fields = ("shop",)
         
     def validate(self, attrs):
-        if not attrs.get("name_en", "").strip():
+        name_en = attrs.get(
+            "name_en",
+            "",
+        ).strip()
+
+        if not name_en:
             raise serializers.ValidationError({
-                "name_en": "English name is required."
+                "name_en": [
+                    "ENGLISH_NAME_REQUIRED"
+                ]
+            })
+
+        if len(name_en) < 3:
+            raise serializers.ValidationError({
+                "name_en": [
+                    "PRODUCT_NAME_TOO_SHORT"
+                ]
             })
 
         return attrs

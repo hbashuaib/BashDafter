@@ -119,17 +119,37 @@ class ChangePasswordSerializer(serializers.Serializer,):
     )
     new_password = serializers.CharField(
         required=True,
-        write_only=True,
-        min_length=6,
+        write_only=True,        
     )
+    
+    def validate_new_password(
+        self,
+        value,
+    ):
+        if len(value) < 6:
+            raise serializers.ValidationError(
+                "PASSWORD_TOO_SHORT"
+            )
+
+        return value
 
 
 class ResetPasswordSerializer(serializers.Serializer,):
     new_password = serializers.CharField(
         required=True,
-        write_only=True,
-        min_length=6,
+        write_only=True,        
     )
+    
+    def validate_new_password(
+        self,
+        value,
+    ):
+        if len(value) < 6:
+            raise serializers.ValidationError(
+                "PASSWORD_TOO_SHORT"
+            )
+
+        return value
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -147,15 +167,25 @@ class RegisterSerializer(serializers.Serializer):
         max_length=20,
     )
     password = serializers.CharField(
-        write_only=True,
-        min_length=6,
+        write_only=True,        
     )
 
     def validate_username(self, value):
         if User.objects.filter(
             username__iexact=value,
         ).exists():
-            raise serializers.ValidationError("Username already exists.")
+            raise serializers.ValidationError("USERNAME_EXISTS")
+
+        return value
+    
+    def validate_password(
+        self,
+        value,
+    ):
+        if len(value) < 6:
+            raise serializers.ValidationError(
+                "PASSWORD_TOO_SHORT"
+            )
 
         return value
 
@@ -163,7 +193,7 @@ class RegisterSerializer(serializers.Serializer):
         value = value.strip()
 
         if len(value) < 3:
-            raise serializers.ValidationError("Shop name is too short.")
+            raise serializers.ValidationError("SHOP_NAME_TOO_SHORT")
 
         return value
 
@@ -171,7 +201,7 @@ class RegisterSerializer(serializers.Serializer):
         value = value.strip()
 
         if len(value) < 3:
-            raise serializers.ValidationError("Owner name is too short.")
+            raise serializers.ValidationError("OWNER_NAME_TOO_SHORT")
 
         return value
 
@@ -179,7 +209,7 @@ class RegisterSerializer(serializers.Serializer):
         if User.objects.filter(
             email__iexact=value,
         ).exists():
-            raise serializers.ValidationError("Email already exists.")
+            raise serializers.ValidationError("EMAIL_EXISTS")
 
         return value
 

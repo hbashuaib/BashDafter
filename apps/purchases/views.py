@@ -76,7 +76,7 @@ class PurchaseViewSet(viewsets.ModelViewSet):
     
     def destroy(self, request, *args, **kwargs,):
         raise ValidationError(
-            "Deleting purchases is not allowed."
+            "PURCHASE_DELETE_NOT_ALLOWED"
         )
     
 
@@ -148,5 +148,5 @@ class PurchaseItemViewSet(viewsets.ModelViewSet):
         
     def destroy(self, request, *args, **kwargs,):
         raise ValidationError(
-            "Deleting purchase items is not allowed."
+            "PURCHASE_ITEM_DELETE_NOT_ALLOWED"
         )
